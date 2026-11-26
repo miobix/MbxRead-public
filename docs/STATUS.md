@@ -168,7 +168,8 @@ access" (a recreated repo loses it).
 **Live demo:** https://miobix.github.io/MbxRead-public/ (unit 11, PR #2, deployed by the
 `pages` job on every push to `main`).
 
-**Next:** the roadmap is complete; nothing scheduled. `infra` is a required check on `main`
+**Next:** unit 16, tokenizer lemma fixes (`UNIT_8_AUDIT.md` item 10; the borderline
+cases need the user's call). Then `npm audit` (17 findings, 1 critical) as a maintenance unit. `infra` is a required check on `main`
 (2026-11-18). **Phone access needs `ALLOWED_HOSTS`** in `.env` (the PC's Tailscale short
 and full names) since unit 14, or the app answers the phone with 400.
 
