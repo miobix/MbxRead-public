@@ -31,8 +31,10 @@ repo on, the same thing is a *unit*: one roadmap item, one PR, numbered as in `S
   why. **Never edit past entries.** This is the project's memory; it's *supposed* to be long.
   It's what lets `STATUS.md` stay short — the history lives here, not there.
 - **`FEATURES.md`** — *Reference.* The project explainer for readers outside the project:
-  what the app does, screenshots (from the Pages demo), diagrams, design notes. Keep it
-  accurate when a feature changes; screenshots live in `docs/img/`.
+  how each part works, measurements, diagrams, design notes. The repo-root `README.md` is
+  the presentation (main loop, demo tour with screenshots from the Pages demo, how to run);
+  screenshots live in `docs/img/`. Keep both accurate when a feature changes, and their
+  Korean copies (`README.ko.md`, `FEATURES.ko.md`) in step: English is the reference.
 - **`CONTENT_CATALOG.md`** — *Reference.* The curated source roster (feeds, authors, notes).
 - **`LEARNED_LESSONS.md`** — *Reference (meta).* Process lessons from building this project —
   the doc-hygiene and dev-cycle practices worth reusing on the next project.
