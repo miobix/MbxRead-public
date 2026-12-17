@@ -139,6 +139,7 @@ never committed; copy `.env.example`.
 | 14 | Host/Origin checks (issue #1, part 2): `TrustedHostMiddleware` + refuse cross-site writes; `ALLOWED_HOSTS` in `.env` | done |
 | 15 | Maintenance: audit items 8, 9, 11, 12 (delete confirm, sheets keep unsaved input, seed feeds stay deleted, Anki fields escaped, lemma NFC) | done |
 | 17 | Eval audit of units 5-6 (candidate): guess floors per question type (most common sense, keyword-only), scorer tested with gold answers rewritten as a model would phrase them, tune/confirm split, paired sign test for hybrid vs vector, then a write-up of the problems each retrieval pipeline showed | not started |
+| 18 | Maintenance: `npm audit` to zero (`next` and `eslint-config-next` 16.2.10 → 16.5.3, still exact; transitive fixes) | done |
 | — | Oracle Always Free | deferred; private only if ever |
 
 **Cutover done (unit 10, 2026-11-17):** the compose stack is the daily app with the real
@@ -171,8 +172,7 @@ access" (a recreated repo loses it).
 `pages` job on every push to `main`).
 
 **Next:** unit 16, tokenizer lemma fixes (`UNIT_8_AUDIT.md` item 10; the borderline
-cases need the user's call). Then `npm audit` (19 findings on 2026-12-17: 9 moderate, 8 high, 2 critical) as a
-maintenance unit. **Phone access needs `ALLOWED_HOSTS`** in `.env` (the PC's Tailscale short
+cases need the user's call). **Phone access needs `ALLOWED_HOSTS`** in `.env` (the PC's Tailscale short
 and full names) since unit 14, or the app answers the phone with 400.
 
 **PRs at the user's pace:** the user reviews each unit before it becomes a PR. Finish
