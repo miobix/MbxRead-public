@@ -2312,3 +2312,24 @@ or verify. Tokenizer (item 10) and discard undo (item 7) left for their own unit
 - **Phone and desktop (user):** a popover with text stays open on a backdrop tap, an
   empty one closes.
 - **Not verified:** the Add sheet's backdrop (same `dirty` path as Edit).
+
+## 2026-12-17 — Unit 18: npm audit to zero
+
+`npm audit` in `web/` showed 19 findings (9 moderate, 8 high, 2 critical). The two
+critical: `next` (App Router middleware bypass, Server Action DoS) and `cross-spawn`
+(Windows command injection, dev tooling).
+
+- **`next` 16.2.10 → 16.5.3, `eslint-config-next` to match.** npm offered it only as
+  `audit fix --force` because the versions are pinned exactly, not because it is a major
+  bump. Kept exact pins. It also fixes `postcss` and `sharp` (both under `next`).
+- **The rest** (`cross-spawn`, `zod`, `js-yaml`, `brace-expansion`, `minimatch`, `semver`,
+  `browserslist`, `nanoid`, `source-map-js`, `typescript-eslint`, `baseline-browser-mapping`)
+  came from a plain `npm audit fix`, lockfile only.
+- **Exposure:** the app is a static export served by FastAPI, so the `next` server
+  advisories never applied at runtime; the fix is hygiene and keeps `npm audit` a usable
+  signal.
+- **Verified:** `npm audit` 0 findings; `npm run lint`, `npm run build` and the demo build
+  clean; 331 tests pass. The demo build, served locally under `/MbxRead-public/`: library
+  loads, tapping 풀려서 opens 풀리다, Dictionary and Save work, 풀리는 highlights, no console
+  errors.
+- **Not verified:** the daily compose app is still on the old image until it is rebuilt.
