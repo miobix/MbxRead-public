@@ -1,5 +1,7 @@
 # MbxRead: features and how they work
 
+[한국어](FEATURES.ko.md)
+
 *Reference doc: the project explainer. Setup and running are in the [README](../README.md);
 the as-built detail is in [ARCHITECTURE.md](ARCHITECTURE.md), the reasons in
 [DECISIONS.md](DECISIONS.md).*
@@ -13,27 +15,15 @@ your saved words stay in your browser).
 
 ## The core loop
 
-![Library](img/library.png)
+Pick a text, tap a word, save it by lemma, sync to Anki: the README's
+[tour of the demo](../README.md#tour-of-the-demo) walks through it with screenshots. Two
+details the tour leaves out:
 
-1. **Pick a text.** The library scores every text for *you* before you open it:
-   what share of its words you already know and how many new words each page brings,
-   next to a general difficulty level from a graded national vocabulary list.
-2. **Tap a word.** The tokenizer has already turned every word into its dictionary form
-   (lemma): 풀려서 → 풀리다.
-
-   ![Word popover](img/popover.png)
-
-   *Translate* asks DeepL; *Dictionary* shows the krdict entries, and any sense can be
-   clicked straight onto the card. The card is structured: Front (the lemma), Back
-   (meaning chips), Examples.
-3. **Save.** The term is stored by lemma, so **every inflection highlights** from then on,
-   in every text: saving 풀려서 also marks 풀리는 further down.
-
-   ![Highlights after saving](img/highlights.png)
-
-4. **Sync to Anki.** One button pushes new and edited cards to Anki desktop through
-   AnkiConnect, updating existing notes instead of duplicating them. Cards Anki considers
-   mature come back as *known* (a dotted underline in the reader).
+- The card is structured: Front (the lemma), Back (meaning chips), Examples. Any krdict
+  sense can be clicked straight onto the Back.
+- Anki sync goes through AnkiConnect and updates existing notes instead of duplicating
+  them. Cards Anki considers mature come back as *known* (a dotted underline in the
+  reader).
 
 ## Similar usage: same word, same sense
 
@@ -111,7 +101,7 @@ flowchart LR
 ```
 
 - **Tests** run offline with every external service mocked and a throwaway Postgres
-  database per test (315 tests).
+  database per test (331 tests).
 - **Everything is pinned:** base images by `sha256` digest, GitHub Actions by commit SHA,
   model weights by revision, the Terraform provider by exact version and lock file.
 - **Terraform** (`infra/`, Docker provider) describes a second, disposable copy of the
