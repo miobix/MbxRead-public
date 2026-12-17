@@ -82,8 +82,9 @@ Later work is numbered as units in the roadmap below (naming: `docs/README.md`).
   launcher (compose db + uvicorn in a visible console, rebuilds `web/` if stale); stop the
   compose app first, both want 8002.
 - **Port 5432 is not ours:** an unrelated native Windows Postgres service holds it.
-- **CI** (`.github/workflows/ci.yml`): jobs `test`, `web`, `image` on every PR and push
-  to `main`; all three are required to merge. Pushes to `main` publish
+- **CI** (`.github/workflows/ci.yml`): jobs `test`, `web`, `infra`, `image` on every PR and
+  push to `main`; all four are required to merge. `pages` deploys the demo on pushes to
+  `main` (and by manual dispatch). Pushes to `main` publish
   `ghcr.io/miobix/mbxread:latest` and `:<sha>`.
 - **Feed fetch is manual:** the Queue's "Fetch new candidates" button (`POST
   /api/feeds/fetch`). Each fetch also expires stale candidates and stamps
@@ -95,7 +96,7 @@ Later work is numbered as units in the roadmap below (naming: `docs/README.md`).
   `100.x` IP gets 404. This PC's Tailscale reports a DNS-config health warning ("Unable
   to remove the file to be replaced"); harmless so far.
 - **Backups:** the `backup` service dumps nightly into `./backups` (newest 14 kept);
-  `docker compose logs backup` shows each run. Restore steps: README, "Moving machines".
+  `docker compose logs backup` shows each run. Restore steps: README, "Backups and moving machines".
 - **Reader pagination is client-side.** The browser breaks pages with CSS columns after
   exactly N rendered lines; N lives in **localStorage per device** (`readerLines`, default
   15, editable on `/settings`). The footer shows a percentage, not a page number. Position is
@@ -134,9 +135,10 @@ never committed; copy `.env.example`.
 | 10 | The move: compose is the daily app, local only, cutover, nightly backups, LICENSE | done (PR #10) |
 | 11 | Public demo on GitHub Pages (static, seeded with real model output) | done (PR #2), live on Pages |
 | 12 | Terraform pipeline with the Docker provider, local + CI | done (`infra/`, CI job `infra`) |
-| 13 | Finishing: README as the run-it-locally guide, `docs/FEATURES.md` as the project explainer (screenshots, diagrams, demo link) | done |
+| 13 | Finishing: README as the run-it-locally guide, `docs/FEATURES.md` as the project explainer (screenshots, diagrams, demo link) | done; README later reshaped as presentation + demo tour, with Korean copies `README.ko.md` and `docs/FEATURES.ko.md` (PR #9) |
 | 14 | Host/Origin checks (issue #1, part 2): `TrustedHostMiddleware` + refuse cross-site writes; `ALLOWED_HOSTS` in `.env` | done |
 | 15 | Maintenance: audit items 8, 9, 11, 12 (delete confirm, sheets keep unsaved input, seed feeds stay deleted, Anki fields escaped, lemma NFC) | done |
+| 17 | Eval audit of units 5-6 (candidate): guess floors per question type (most common sense, keyword-only), scorer tested with gold answers rewritten as a model would phrase them, tune/confirm split, paired sign test for hybrid vs vector, then a write-up of the problems each retrieval pipeline showed | not started |
 | — | Oracle Always Free | deferred; private only if ever |
 
 **Cutover done (unit 10, 2026-11-17):** the compose stack is the daily app with the real
@@ -169,8 +171,8 @@ access" (a recreated repo loses it).
 `pages` job on every push to `main`).
 
 **Next:** unit 16, tokenizer lemma fixes (`UNIT_8_AUDIT.md` item 10; the borderline
-cases need the user's call). Then `npm audit` (17 findings, 1 critical) as a maintenance unit. `infra` is a required check on `main`
-(2026-11-18). **Phone access needs `ALLOWED_HOSTS`** in `.env` (the PC's Tailscale short
+cases need the user's call). Then `npm audit` (19 findings on 2026-12-17: 9 moderate, 8 high, 2 critical) as a
+maintenance unit. **Phone access needs `ALLOWED_HOSTS`** in `.env` (the PC's Tailscale short
 and full names) since unit 14, or the app answers the phone with 400.
 
 **PRs at the user's pace:** the user reviews each unit before it becomes a PR. Finish
