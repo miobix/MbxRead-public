@@ -537,16 +537,18 @@ Algorithm — group morphemes into **eojeols** via `re.finditer(r"\S+", text)` (
 non-whitespace, so a trailing/attached punctuation mark stays part of the eojeol, e.g.
 `"갔다."`), assign each eojeol the morphemes whose `start` falls in `[eojeol.start,
 eojeol.end)`, then pick the eojeol's *primary* morpheme from its first one or two
-morphemes:
+morphemes.
 
-1. **하다-derivations first:** morpheme[0] tagged `NNG/NNP/XR` and morpheme[1] tagged
-   `XSV`/`XSA` → lemma = morpheme[0].form + `하다` (공부했어요 → 공부하다), pos = `VV`
-   if the suffix was `XSV`, `VA` if `XSA`.
+Before the numbered rules (unit 16), on the same stripped core:
+- `SN` + `NNB` → the counter (3시 → 시); `MM` + noun → the noun (이사람 → 사람), except 한+번 → 한번, 그/이+걸 → 거, and 세대 / 저점, which stay whole.
+- `MM` on its own is a token (새, 모든, 한).
+
+1. **Noun + suffix first:** noun (`NNG/NNP/XR`) + a tag starting `XSV`/`XSA` → noun + suffix + `다` (공부했어요 → 공부하다, 해결됐어요 → 해결되다, 평화로운 → 평화롭다); 잘/못 (`MAG`) + suffix → 잘하다/못하다; noun + 당하다 is joined. 드리다 is not joined (설명드려요 → 설명). `pos` = `VA` for `XSA`, else `VV`.
 2. Else morpheme[0] tag **starts with** `VV`, `VA`, or `VX` → lemma = form + `다` (입고
    → 입다, 갔다 → 가다, 예뻐요 → 예쁘다). `pos` = the literal kiwi tag, unnormalized —
    see deviation below.
 3. Else morpheme[0] tagged exactly `NNG NNP NNB NR NP MAG MAJ IC` → lemma = form
-   (학교에 → 학교, 사람들이 → 사람).
+   (학교에 → 학교, 사람들이 → 사람). `XSN` suffixes are absorbed (자연계의 → 자연계); `들`, `씩` and `쯤` are not absorbed (시간쯤 → 시간; 그쯤, 이쯤, 저쯤 stay whole). Adjacent nouns are not joined (기자회견 → 기자).
 4. Else (eojeol is only particles/endings/symbols/numbers, or a copula `VCP`/`VCN`) →
    emit no token for it.
 

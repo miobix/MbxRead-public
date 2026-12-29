@@ -157,11 +157,15 @@ Foreign keys ON (`PRAGMA foreign_keys=ON` per connection). Page splitting at imp
 
 Use `kiwipiepy.Kiwi()` (module-level singleton — model load is slow). `kiwi.tokenize(text)` returns morphemes with `form`, `tag`, `start`, `len`.
 
-Algorithm — group morphemes into **eojeols** (runs of non-whitespace in the original text). First **strip leading & trailing symbol morphemes** (`SF SP SS SSO SSC SE SO SW`) from the eojeol so a word wrapped in `〈…〉`, `"…"`, `(…)`, or trailed by `!`/`?` still resolves and its offset span covers just the word (`〈자연계의` → token `자연계의`); a leading symbol must never swallow the eojeol into no-token. Internal symbols (mid-word `?` in `이야기?라고`) are left in place. Then pick the eojeol's *primary* morpheme from the stripped core:
+Algorithm — group morphemes into **eojeols** (runs of non-whitespace in the original text). First **strip leading & trailing symbol morphemes** (`SF SP SS SSO SSC SE SO SW`) from the eojeol so a word wrapped in `〈…〉`, `"…"`, `(…)`, or trailed by `!`/`?` still resolves and its offset span covers just the word (`〈자연계의` → token `자연계의`); a leading symbol must never swallow the eojeol into no-token. Internal symbols (mid-word `?` in `이야기?라고`) are left in place. Then pick the eojeol's *primary* morpheme from the stripped core.
 
-1. **하다-derivations first:** noun (`NNG/NNP/XR`) immediately followed by `XSV`/`XSA` → lemma = noun-form + `하다` (공부했어요 → 공부하다), pos = `VV`/`VA`.
+Before the numbered rules (unit 16), on the same stripped core:
+- `SN` + `NNB` → the counter (3시 → 시); `MM` + noun → the noun (이사람 → 사람), except 한+번 → 한번, 그/이+걸 → 거, and 세대 / 저점, which stay whole.
+- `MM` on its own is a token (새, 모든, 한).
+
+1. **Noun + suffix first:** noun (`NNG/NNP/XR`) + a tag starting `XSV`/`XSA` → noun + suffix + `다` (공부했어요 → 공부하다, 해결됐어요 → 해결되다, 평화로운 → 평화롭다); 잘/못 (`MAG`) + suffix → 잘하다/못하다; noun + 당하다 is joined. 드리다 is not joined (설명드려요 → 설명).
 2. Else first morpheme tagged `VV`, `VA`, or `VX` → lemma = form + `다` (입고 → 입다, 갔다 → 가다, 예뻐요 → 예쁘다).
-3. Else first morpheme tagged `NNG NNP NNB NR NP MAG MAJ IC` → lemma = form. A **noun** head (`NNG NNP NNB NR NP`) also absorbs any immediately-following derivational suffixes (`XSN`) into one compound lemma (자연계의 → 자연계, 가능성 → 가능성), **except the plural `들`** which stays dropped (학교에 → 학교, 사람들이 → 사람).
+3. Else first morpheme tagged `NNG NNP NNB NR NP MAG MAJ IC` → lemma = form. A **noun** head (`NNG NNP NNB NR NP`) also absorbs any immediately-following derivational suffixes (`XSN`) into one compound lemma (자연계의 → 자연계, 가능성 → 가능성), **except** the ones below (학교에 → 학교, 사람들이 → 사람). `들`, `씩` and `쯤` are not absorbed (시간쯤 → 시간; 그쯤, 이쯤, 저쯤 stay whole). Adjacent nouns are not joined (기자회견 → 기자).
 4. Else (eojeol is only particles/endings/symbols/numbers) → emit no token for it.
 
 Return `list[Token]` with `surface`, `s`, `e` (the stripped-core span, so `text[s:e] == surface`), `lemma`, `pos` (tag of chosen morpheme). Wrong guesses are acceptable — the UI lets the user edit the lemma before saving.
