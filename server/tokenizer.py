@@ -14,7 +14,10 @@ from kiwipiepy import Kiwi
 _kiwi = Kiwi()
 
 _HADA_NOUN_TAGS = {"NNG", "NNP", "XR"}
-_HADA_SUFFIX_TAGS = {"XSV", "XSA"}
+# Humble 드리다 only adds politeness, so the noun stays the lemma (설명드려요 -> 설명).
+_HUMBLE = "드리"
+# 당하다 is tagged as a plain verb, not a suffix.
+_NOUN_VERBS = {"당하"}
 _VERB_PREFIXES = ("VV", "VA", "VX")
 _STANDALONE_TAGS = {"NNG", "NNP", "NNB", "NR", "NP", "MAG", "MAJ", "IC"}
 _NOUN_TAGS = {"NNG", "NNP", "NNB", "NR", "NP"}
@@ -22,9 +25,12 @@ _NOUN_TAGS = {"NNG", "NNP", "NNB", "NR", "NP"}
 # Symbol tags stripped off an eojeol's ends (SSO/SSC are newer kiwi's split of SS).
 _SYMBOL_TAGS = {"SF", "SP", "SS", "SSO", "SSC", "SE", "SO", "SW"}
 
-# Plural 들 is inflection, not a new word (사람들 → 사람); other XSN suffixes form a
+# 들/씩/쯤 are not part of the word (사람들 → 사람); other XSN suffixes form a
 # compound lemma (자연계의 → 자연계).
-_XSN_NOT_MERGED = {"들"}
+_XSN_NOT_MERGED = {"들", "씩", "쯤"}
+_WHOLE = {"그쯤", "이쯤", "저쯤"}
+# Words kiwi can misread as determiner + counter.
+_NOT_SPLIT = {("세", "대"), ("저", "점")}
 
 _EOJEOL_RE = re.compile(r"\S+")
 
@@ -85,10 +91,32 @@ def _resolve_lemma(eo_morphs: list) -> tuple[str | None, str | None]:
     first = eo_morphs[0]
     second = eo_morphs[1] if len(eo_morphs) > 1 else None
 
-    # Rule 1: hada-derivation (공부했어요 -> 공부하다)
-    if first.tag in _HADA_NOUN_TAGS and second is not None and second.tag in _HADA_SUFFIX_TAGS:
-        pos = "VV" if second.tag == "XSV" else "VA"
-        return first.form + "하다", pos
+    if first.tag == "MM" and second is not None and (first.form, second.form) in _NOT_SPLIT:
+        return first.form + second.form, "NNG"
+
+    # A counter after digits (3시 -> 시), a noun after a determiner (이사람 -> 사람).
+    if second is not None and (
+        (first.tag == "SN" and second.tag == "NNB")
+        or (first.tag == "MM" and second.tag in _NOUN_TAGS)
+    ):
+        if (first.form, second.form) == ("한", "번"):
+            return "한번", "MAG"
+        # 그걸로/이걸로: 걸 is 것 + 을, saved as 거.
+        if first.tag == "MM" and second.form == "걸":
+            return "거", "NNB"
+        return _resolve_lemma(eo_morphs[1:])
+
+    # Rule 1: noun + verb/adjective suffix (해결됐어요 -> 해결되다, 평화로운 -> 평화롭다);
+    # 잘/못 + 하 is one verb. Tags carry -R/-I variants, hence startswith.
+    if second is not None and second.form != _HUMBLE:
+        is_suffix = second.tag.startswith(("XSV", "XSA"))
+        if (
+            (first.tag in _HADA_NOUN_TAGS and is_suffix)
+            or (first.form in {"잘", "못"} and first.tag == "MAG" and is_suffix)
+            or (first.tag in _NOUN_TAGS and second.form in _NOUN_VERBS)
+        ):
+            pos = "VA" if second.tag.startswith("XSA") else "VV"
+            return first.form + second.form + "다", pos
 
     # Rule 2: verb/adjective stem (입고 -> 입다, 갔다 -> 가다, 예뻐요 -> 예쁘다)
     if first.tag.startswith(_VERB_PREFIXES):
@@ -97,13 +125,19 @@ def _resolve_lemma(eo_morphs: list) -> tuple[str | None, str | None]:
     # Rule 3: bare noun/adverb/etc (학교에 -> 학교); a noun absorbs XSN suffixes (자연계의 -> 자연계)
     if first.tag in _STANDALONE_TAGS:
         lemma = first.form
+        # kiwi reads some N쯤 as one noun; 그쯤/이쯤 keep theirs.
+        if first.tag == "NNG" and len(lemma) > 2 and lemma.endswith("쯤"):
+            lemma = lemma[:-1]
         if first.tag in _NOUN_TAGS:
             for m in eo_morphs[1:]:
-                if m.tag == "XSN" and m.form not in _XSN_NOT_MERGED:
+                if m.tag == "XSN" and (m.form not in _XSN_NOT_MERGED or lemma + m.form in _WHOLE):
                     lemma += m.form
                 else:
                     break
         return lemma, first.tag
+
+    if first.tag == "MM":
+        return first.form, first.tag
 
     # Rule 4: eojeol is only particles/endings/symbols/numbers -> no token
     return None, None

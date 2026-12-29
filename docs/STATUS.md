@@ -21,7 +21,7 @@ a text's cost before you commit. A `/stats` screen tracks reading and vocabulary
 FastAPI + Postgres + kiwipiepy backend, Next.js static-export frontend served by FastAPI,
 all in Docker compose on `127.0.0.1`, phone access through `tailscale serve` (unit 10).
 
-**Test suite: 331 passing** (`.venv\Scripts\python.exe -m pytest server/tests -q`; needs
+**Test suite: 357 passing** (`.venv\Scripts\python.exe -m pytest server/tests -q`; needs
 `docker compose up -d db`).
 `web/`: `npm run build` and `npm run lint` clean.
 
@@ -138,6 +138,7 @@ never committed; copy `.env.example`.
 | 13 | Finishing: README as the run-it-locally guide, `docs/FEATURES.md` as the project explainer (screenshots, diagrams, demo link) | done; README later reshaped as presentation + demo tour, with Korean copies `README.ko.md` and `docs/FEATURES.ko.md` (PR #9) |
 | 14 | Host/Origin checks (issue #1, part 2): `TrustedHostMiddleware` + refuse cross-site writes; `ALLOWED_HOSTS` in `.env` | done |
 | 15 | Maintenance: audit items 8, 9, 11, 12 (delete confirm, sheets keep unsaved input, seed feeds stay deleted, Anki fields escaped, lemma NFC) | done |
+| 16 | Tokenizer lemma fixes (audit item 10): passives, -스럽다/-롭다, 잘하다, determiners and counters | done |
 | 17 | Eval audit of units 5-6 (candidate): guess floors per question type (most common sense, keyword-only), scorer tested with gold answers rewritten as a model would phrase them, tune/confirm split, paired sign test for hybrid vs vector, then a write-up of the problems each retrieval pipeline showed | not started |
 | 18 | Maintenance: `npm audit` to zero (`next` and `eslint-config-next` 16.2.10 → 16.5.3, still exact; transitive fixes) | done |
 | — | Oracle Always Free | deferred; private only if ever |
@@ -171,9 +172,8 @@ access" (a recreated repo loses it).
 **Live demo:** https://miobix.github.io/MbxRead-public/ (unit 11, PR #2, deployed by the
 `pages` job on every push to `main`).
 
-**Next:** unit 16, tokenizer lemma fixes (`UNIT_8_AUDIT.md` item 10; the borderline
-cases need the user's call). **Phone access needs `ALLOWED_HOSTS`** in `.env` (the PC's Tailscale short
-and full names) since unit 14, or the app answers the phone with 400.
+**Next:** unit 17 (candidate). **Phone access needs `ALLOWED_HOSTS`** in `.env` (the PC's
+Tailscale short and full names) since unit 14, or the app answers the phone with 400.
 
 **PRs at the user's pace:** the user reviews each unit before it becomes a PR. Finish
 units as local commits on their branch; push and open the PR only when asked.
@@ -183,6 +183,10 @@ after unit 13. Unit 10 lifts the unit 4 cutover deferral.
 
 ## Open follow-ups (not blockers)
 
+- **After deploying unit 16:** the "Similar usage" index still holds the old lemmas; rebuild it
+  once (`UPDATE books SET indexed_at = NULL` on the live db, ask first).
+- **Demo data predates unit 16:** `web/lib/demo-data.json` has the old lemmas until
+  `scripts/build_demo_data.py` is re-run (calls DeepL and krdict, paced).
 - **Ollama GPU:** CUDA init fails inside WSL2 (`cuInit failed: named symbol not found`)
   though `nvidia-smi` works in containers; Ollama runs on CPU (~3 s per explanation).
   Likely an NVIDIA driver / Docker Desktop update. Compose already requests the GPU.

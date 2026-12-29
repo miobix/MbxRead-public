@@ -2333,3 +2333,21 @@ critical: `next` (App Router middleware bypass, Server Action DoS) and `cross-sp
   loads, tapping 풀려서 opens 풀리다, Dictionary and Save work, 풀리는 highlights, no console
   errors.
 - **Not verified:** the daily compose app is still on the old image until it is rebuilt.
+
+## 2026-12-29 — Unit 16: tokenizer lemma fixes (audit item 10)
+
+- **Fixed:** noun + suffix keeps the suffix (해결되다, 교육시키다, 사랑받다, 자연스럽다, 평화롭다),
+  거절당하다, 잘하다/못하다, `MM` determiners and counters after digits are tappable, 씩/쯤
+  are dropped.
+- **Compounds not joined (user).** A dry run of joining adjacent nouns lost highlights of
+  saved root nouns and built junk from missing spaces. The NIKL list holds almost none of
+  the compounds, so it can't gate the join. 기자회견 still gives 기자.
+- **드리다 keeps the noun (user):** it only adds politeness, same reasoning as auxiliaries.
+- **Left as is (user):** 추워졌다/빨개지다, 그건/그게, 거예요 → 거.
+- **Special cases:** 세대 and 저점 stay whole, 그걸로/이걸로 → 거. Keeping 세대 whole is wrong
+  for 세 대 ("three hits") written together; accepted as niche (user).
+- **Verified:** 357 tests; web build and lint. Read-only diff over the real library: 357
+  distinct words (1,461 of 26,656 tokens) change, most of them newly tappable. 5 saved terms
+  highlight less (all from the -스럽다/-롭다/-답다 fixes), 5 more.
+- **Not verified:** the running compose app (not rebuilt); effect on difficulty scores.
+- **Not done:** the live "Similar usage" index and the demo data still carry old lemmas.

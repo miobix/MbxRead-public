@@ -38,6 +38,46 @@ COMPOUND_NOUN_CASES = [
 ]
 
 
+# (sentence, eojeol, expected lemma): UNIT_8_AUDIT item 10, checked in context.
+SENTENCE_CASES = [
+    ("문제가 해결됐어요.", "해결됐어요", "해결되다"),
+    ("일이 시작됐다.", "시작됐다", "시작되다"),
+    ("아이를 교육시켰다.", "교육시켰다", "교육시키다"),
+    ("친구를 걱정시켰어.", "걱정시켰어", "걱정시키다"),
+    ("사랑받는 사람이 되고 싶어.", "사랑받는", "사랑받다"),
+    ("그는 거절당했다.", "거절당했다", "거절당하다"),
+    ("자연스럽게 말했다.", "자연스럽게", "자연스럽다"),
+    ("평화로운 마을이다.", "평화로운", "평화롭다"),
+    ("정말 남자답다.", "남자답다", "남자답다"),
+    ("노래를 잘해요.", "잘해요", "잘하다"),
+    ("가지 못했다.", "못했다", "못하다"),
+    ("새 옷을 샀다.", "새", "새"),
+    ("모든 사람이 알아.", "모든", "모든"),
+    ("한번 해 볼게.", "한번", "한번"),
+    ("지금 3시예요.", "3시예요", "시"),
+    ("10년 동안 살았다.", "10년", "년"),
+    ("하나씩 천천히 해.", "하나씩", "하나"),
+    ("시간쯤 걸려요.", "시간쯤", "시간"),
+    # Deliberately unchanged: humble 드리다 keeps the noun, compounds are not joined.
+    ("선생님께 부탁드렸어요.", "부탁드렸어요", "부탁"),
+    ("자세히 설명드릴게요.", "설명드릴게요", "설명"),
+    ("오늘 기자회견이 열렸다.", "기자회견이", "기자"),
+    ("그쯤 해 둬.", "그쯤", "그쯤"),
+    # kiwi can split these into determiner + bound noun.
+    ("세대", "세대", "세대"),
+    ("저점에서 샀다.", "저점에서", "저점"),
+    ("그걸로 해.", "그걸로", "거"),
+    ("이걸로는 안 돼.", "이걸로는", "거"),
+]
+
+
+@pytest.mark.parametrize("text,word,expected_lemma", SENTENCE_CASES)
+def test_lemma_in_sentence(text, word, expected_lemma):
+    start = text.index(word)
+    lemmas = [t.lemma for t in tokenize(text) if start <= t.s < start + len(word)]
+    assert lemmas == [expected_lemma], f"{word!r} -> {lemmas}, expected {expected_lemma!r}"
+
+
 @pytest.mark.parametrize("text,expected_lemma", CONJUGATION_CASES)
 def test_conjugation_lemma(text, expected_lemma):
     tokens = tokenize(text)
